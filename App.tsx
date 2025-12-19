@@ -32,7 +32,10 @@ import {
   Sparkles,
   Droplets,
   Cpu,
-  Activity
+  Activity,
+  History,
+  FileText,
+  BadgeCheck
 } from 'lucide-react';
 import { GoogleGenAI, Type } from "@google/genai";
 
@@ -214,7 +217,7 @@ const App: React.FC = () => {
         contents: {
           parts: [
             { inlineData: { data: cleanBase64, mimeType: 'image/jpeg' } },
-            { text: "Analyze the quality of these agricultural seeds. Check for discoloration, mold, deformity, or pests. Return a detailed JSON report including a quality score out of 100." }
+            { text: "Analyze the quality of these agricultural seeds. Check for discoloration, mold, deformity, or pests. Return a detailed JSON report including a quality score out of 100. Be specific about defects." }
           ]
         },
         config: {
@@ -367,7 +370,7 @@ const App: React.FC = () => {
   );
 
   const renderProjectInfo = () => (
-    <div className="flex flex-col h-full animate-in slide-in-from-bottom duration-300">
+    <div className="flex flex-col animate-in slide-in-from-bottom duration-300">
       <div className="flex items-center justify-between mb-4 flex-none">
         <div className="flex items-center gap-4">
           <button onClick={() => setView('home')} className="p-2 bg-white rounded-xl shadow-sm text-slate-600">
@@ -493,84 +496,197 @@ const App: React.FC = () => {
   );
 
   const renderSeedCheck = () => (
-    <div className="flex flex-col h-full animate-in slide-in-from-right duration-300">
-      <div className="flex items-center gap-4 mb-4 flex-none">
-        <button onClick={() => setView('home')} className="p-2 bg-white rounded-xl shadow-sm text-slate-600">
-          <ArrowLeft size={20} />
+    <div className="flex flex-col animate-in fade-in duration-300">
+      {/* Header */}
+      <div className="flex items-center gap-4 mb-6 flex-none">
+        <button onClick={() => setView('home')} className="p-2.5 bg-white rounded-2xl shadow-sm text-slate-600 active:scale-90 transition-transform">
+          <ArrowLeft size={22} />
         </button>
-        <h2 className="text-xl font-black text-[#1B4332]">គ្រូពេទ្យគ្រាប់ពូជ​​ AI</h2>
+        <h2 className="text-2xl font-black text-[#1B4332]">គ្រូពេទ្យគ្រាប់ពូជ​​ AI</h2>
       </div>
 
-      <div className="flex-1 min-h-0 bg-white rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col relative overflow-hidden">
+      <div className="relative">
         {!seedImage ? (
-          <div className="flex-1 flex flex-col items-center justify-center p-8 gap-10">
-             <div className="w-full aspect-square rounded-[3rem] bg-indigo-50/50 border-4 border-dashed border-indigo-100 flex flex-col items-center justify-center gap-6 text-indigo-600 active:bg-indigo-100 transition-colors group" onClick={() => seedInputRef.current?.click()}>
-                <div className="bg-white p-10 rounded-full shadow-xl text-indigo-50 group-active:scale-90 transition-transform">
-                  <Camera size={72} strokeWidth={1.5} className="text-indigo-500" />
-                </div>
-                <div className="text-center">
-                  <span className="block font-black text-indigo-900 text-xl mb-1">ថតរូបគ្រាប់ពូជ</span>
-                  <span className="text-[10px] uppercase font-black tracking-widest text-indigo-600">Scan for Quality</span>
-                </div>
-             </div>
-             <input type="file" accept="image/*" capture="environment" hidden ref={seedInputRef} onChange={(e) => handleImageCapture(e, 'seed')} />
-             <div className="flex items-center gap-3 bg-indigo-50/50 px-6 py-4 rounded-3xl border border-indigo-100">
-                <ShieldCheck className="text-indigo-600" size={24} />
-                <p className="text-[11px] font-black text-indigo-900/80 leading-tight">AI នឹងវិភាគរក ផ្សិត ជំងឺ ឬភាពមិនប្រក្រតីដែលមើលមិនឃើញនឹងភ្នែក។</p>
-             </div>
-          </div>
-        ) : (
-          <div className="flex-1 flex flex-col min-h-0">
-            <div className="flex-none h-52 relative">
-              <img src={seedImage} className="w-full h-full object-cover" />
-              <button onClick={() => setSeedImage(null)} className="absolute top-4 right-4 bg-white/20 backdrop-blur-md border border-white/30 p-2 rounded-full text-white shadow-xl hover:bg-rose-500/50 transition-colors"><X size={20} /></button>
-              {isAnalyzing && (
-                <div className="absolute inset-0 bg-[#1B4332]/80 backdrop-blur-xl flex flex-col items-center justify-center text-white p-4">
-                  <div className="relative mb-6">
-                    <div className="w-24 h-24 border-4 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin" />
-                    <Sparkles size={32} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-emerald-300" />
-                  </div>
-                  <p className="font-black text-xl animate-pulse text-emerald-100">កំពុងពិនិត្យគុណភាព...</p>
-                </div>
-              )}
+          /* Scanner Selection View */
+          <div className="bg-white rounded-[3rem] shadow-xl border border-slate-100 p-8 flex flex-col items-center gap-10">
+            <div 
+              className="w-full aspect-[4/5] rounded-[3rem] bg-indigo-50/40 border-2 border-dashed border-indigo-200 flex flex-col items-center justify-center gap-8 relative overflow-hidden group cursor-pointer active:bg-indigo-100 transition-all"
+              onClick={() => seedInputRef.current?.click()}
+            >
+              {/* Scan Decorative Elements */}
+              <div className="absolute top-10 left-10 w-8 h-8 border-t-4 border-l-4 border-indigo-400 rounded-tl-xl" />
+              <div className="absolute top-10 right-10 w-8 h-8 border-t-4 border-r-4 border-indigo-400 rounded-tr-xl" />
+              <div className="absolute bottom-10 left-10 w-8 h-8 border-b-4 border-l-4 border-indigo-400 rounded-bl-xl" />
+              <div className="absolute bottom-10 right-10 w-8 h-8 border-b-4 border-r-4 border-indigo-400 rounded-br-xl" />
+              
+              <div className="bg-white p-12 rounded-full shadow-2xl text-indigo-500 group-hover:scale-110 transition-transform relative z-10">
+                <Camera size={80} strokeWidth={1.2} />
+              </div>
+              
+              <div className="text-center relative z-10">
+                <span className="block font-black text-indigo-950 text-2xl mb-2">ថតរូបគ្រាប់ពូជ</span>
+                <span className="text-[10px] uppercase font-black tracking-[0.2em] text-indigo-600/60 bg-indigo-100/50 px-4 py-1.5 rounded-full">Scan for Quality</span>
+              </div>
+              
+              {/* Scan Animation Beam */}
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-indigo-400 to-transparent animate-[scan_3s_ease-in-out_infinite]" />
             </div>
 
-            <div className="flex-1 overflow-y-auto no-scrollbar p-6">
-              {seedAnalysis ? (
-                <div className="animate-in fade-in slide-in-from-bottom-6 space-y-6 pb-4">
-                  <div className={`p-8 rounded-[2.5rem] border-2 flex flex-col items-center text-center relative overflow-hidden ${seedAnalysis.status === 'Good' ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100'}`}>
-                    <div className="relative w-32 h-32 flex items-center justify-center mb-4">
+            <input type="file" accept="image/*" capture="environment" hidden ref={seedInputRef} onChange={(e) => handleImageCapture(e, 'seed')} />
+            
+            <div className="flex items-start gap-4 bg-slate-50 px-6 py-5 rounded-[2rem] border border-slate-200">
+               <div className="bg-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-indigo-200">
+                 <ShieldCheck size={24} />
+               </div>
+               <p className="text-xs font-black text-slate-700 leading-relaxed">
+                 AI នឹងវិភាគរក ផ្សិត ជំងឺ ឬភាពមិនប្រក្រតីដែលមើលមិនឃើញនឹងភ្នែក ដើម្បីធានាបាននូវទិន្នផលខ្ពស់។
+               </p>
+            </div>
+          </div>
+        ) : (
+          /* Report / Analyzing View */
+          <div className="space-y-6">
+            {/* Image Preview Card */}
+            <div className="bg-white rounded-[2.5rem] shadow-lg overflow-hidden border border-slate-100">
+              <div className="h-64 relative group">
+                <img src={seedImage} className="w-full h-full object-cover" />
+                {!isAnalyzing && (
+                   <button onClick={() => setSeedImage(null)} className="absolute top-4 right-4 bg-black/50 backdrop-blur-md text-white p-2.5 rounded-full shadow-xl active:scale-90 transition-transform"><X size={20} /></button>
+                )}
+                {isAnalyzing && (
+                  <div className="absolute inset-0 bg-indigo-950/80 backdrop-blur-xl flex flex-col items-center justify-center text-white p-6 overflow-hidden">
+                    <div className="relative mb-8">
+                       <div className="w-32 h-32 border-[6px] border-indigo-400/20 border-t-indigo-400 rounded-full animate-spin" />
+                       <Sparkles size={40} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-indigo-300 animate-pulse" />
+                    </div>
+                    <p className="font-black text-2xl animate-pulse text-indigo-100 tracking-tight">កំពុងវិភាគគុណភាព...</p>
+                    <p className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.3em] mt-4">AI Vision Lab Engine v2.0</p>
+                    
+                    {/* Floating Particles/Lines for high-tech effect */}
+                    <div className="absolute inset-0 pointer-events-none opacity-20">
+                      {[...Array(5)].map((_, i) => (
+                        <div key={i} className="absolute h-px w-full bg-white animate-scan-fast" style={{ top: `${i * 25}%`, animationDelay: `${i * 0.5}s` }} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Result Report Card */}
+            {seedAnalysis && (
+              <div className="animate-in fade-in slide-in-from-bottom-8 duration-700 space-y-6 pb-20">
+                <div className="bg-white rounded-[3rem] shadow-xl border border-slate-100 p-8 overflow-hidden relative">
+                  <div className="flex justify-between items-start mb-8">
+                    <div>
+                      <h3 className="text-2xl font-black text-slate-900 mb-1">របាយការណ៍ AI</h3>
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                        <Clock size={12} /> {new Date().toLocaleTimeString()} • Scan #482
+                      </p>
+                    </div>
+                    <div className={`px-4 py-2 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center gap-2 shadow-sm ${seedAnalysis.status === 'Good' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-rose-50 text-rose-700 border border-rose-100'}`}>
+                      {seedAnalysis.status === 'Good' ? <BadgeCheck size={16}/> : <AlertTriangle size={16}/>}
+                      {seedAnalysis.status === 'Good' ? 'Pass' : 'Fail'}
+                    </div>
+                  </div>
+
+                  {/* Score Visualization */}
+                  <div className="flex flex-col items-center text-center mb-10 py-4">
+                    <div className="relative w-44 h-44 flex items-center justify-center mb-6">
                       <svg className="w-full h-full transform -rotate-90">
-                        <circle cx="64" cy="64" r="56" stroke="currentColor" strokeWidth="12" fill="transparent" className="text-slate-200" />
-                        <circle cx="64" cy="64" r="56" stroke="currentColor" strokeWidth="12" fill="transparent" 
-                          strokeDasharray={351.8}
-                          strokeDashoffset={351.8 - (351.8 * seedAnalysis.score) / 100}
+                        <circle cx="88" cy="88" r="78" stroke="currentColor" strokeWidth="14" fill="transparent" className="text-slate-100" />
+                        <circle cx="88" cy="88" r="78" stroke="currentColor" strokeWidth="14" fill="transparent" 
+                          strokeDasharray={490}
+                          strokeDashoffset={490 - (490 * seedAnalysis.score) / 100}
                           strokeLinecap="round"
-                          className={`transition-all duration-1000 ${seedAnalysis.status === 'Good' ? 'text-emerald-500' : 'text-rose-500'}`} 
+                          className={`transition-all duration-1000 ease-out ${seedAnalysis.status === 'Good' ? 'text-emerald-500' : 'text-rose-500'}`} 
                         />
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-3xl font-black text-slate-900 leading-none">{seedAnalysis.score}</span>
-                        <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">ពិន្ទុ</span>
+                        <span className="text-5xl font-black text-slate-900 leading-none">{seedAnalysis.score}</span>
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mt-2">Quality Score</span>
                       </div>
                     </div>
-                    <h3 className={`text-2xl font-black mb-1 ${seedAnalysis.status === 'Good' ? 'text-emerald-700' : 'text-rose-700'}`}>
+                    <h4 className={`text-2xl font-black mb-2 ${seedAnalysis.status === 'Good' ? 'text-emerald-800' : 'text-rose-800'}`}>
                       {seedAnalysis.status === 'Good' ? 'ពូជមានគុណភាពល្អ' : 'ពូជគុណភាពខ្សោយ'}
-                    </h3>
-                    <p className="text-xs font-bold text-slate-600 mt-2">{lang === 'kh' ? seedAnalysis.reasonKh : seedAnalysis.reasonEn}</p>
+                    </h4>
+                    <p className="text-sm font-bold text-slate-600 leading-relaxed max-w-[280px]">
+                      {lang === 'kh' ? seedAnalysis.reasonKh : seedAnalysis.reasonEn}
+                    </p>
                   </div>
-                  <button onClick={() => setSeedImage(null)} className="w-full bg-[#1B4332] text-white font-black py-5 rounded-[2rem] active:scale-95 transition-all shadow-lg">ពិនិត្យម្តងទៀត</button>
+
+                  {/* Details List */}
+                  <div className="space-y-4">
+                    <h5 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] border-b border-slate-100 pb-2 mb-4">ការវិភាគលម្អិត (Detailed Analysis)</h5>
+                    
+                    {seedAnalysis.defectsKh.length > 0 ? (
+                      seedAnalysis.defectsKh.map((defect, idx) => (
+                        <div key={idx} className={`p-4 rounded-2xl flex items-center gap-4 ${seedAnalysis.status === 'Good' ? 'bg-emerald-50/50' : 'bg-rose-50/50'}`}>
+                          <div className={`p-2 rounded-xl ${seedAnalysis.status === 'Good' ? 'bg-emerald-200 text-emerald-700' : 'bg-rose-200 text-rose-700'}`}>
+                            {seedAnalysis.status === 'Good' ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
+                          </div>
+                          <div>
+                            <p className="text-sm font-black text-slate-800">{defect}</p>
+                            <p className="text-[10px] font-bold text-slate-500 uppercase">{seedAnalysis.defectsEn[idx]}</p>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="bg-emerald-50 p-4 rounded-2xl flex items-center gap-4">
+                         <div className="bg-emerald-200 text-emerald-700 p-2 rounded-xl">
+                           <CheckCircle2 size={18} />
+                         </div>
+                         <p className="text-sm font-black text-emerald-800">រកមិនឃើញជំងឺ ឬភាពខ្សោយ (No diseases detected)</p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-8 pt-6 border-t border-slate-100 flex gap-4">
+                     <button 
+                       onClick={() => setSeedImage(null)} 
+                       className="flex-1 bg-slate-100 text-slate-700 font-black py-4 rounded-2xl active:scale-95 transition-all shadow-sm flex items-center justify-center gap-2"
+                     >
+                       <Camera size={18} /> ថតម្តងទៀត
+                     </button>
+                     <button 
+                       onClick={() => setView('tips')}
+                       className="flex-1 bg-indigo-600 text-white font-black py-4 rounded-2xl active:scale-95 transition-all shadow-lg shadow-indigo-200 flex items-center justify-center gap-2"
+                     >
+                       <FileText size={18} /> មើលគន្លឹះដាំ
+                     </button>
+                  </div>
                 </div>
-              ) : null}
-            </div>
+                
+                {/* Save to History / Actions */}
+                <div className="flex flex-col items-center gap-4 text-center">
+                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Powered by AI Vision Agriculture 4.0</p>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
+
+      {/* Animation Styles */}
+      <style>{`
+        @keyframes scan {
+          0%, 100% { transform: translateY(0); opacity: 0; }
+          50% { transform: translateY(300px); opacity: 0.8; }
+        }
+        @keyframes scan-fast {
+          0% { transform: translateX(-100%); opacity: 0; }
+          50% { opacity: 0.5; }
+          100% { transform: translateX(100%); opacity: 0; }
+        }
+        .animate-scan-fast {
+          animation: scan-fast 1.5s ease-in-out infinite;
+        }
+      `}</style>
     </div>
   );
 
   const renderBuy = () => (
-    <div className="flex flex-col h-full animate-in slide-in-from-bottom-4 duration-300">
+    <div className="flex flex-col animate-in slide-in-from-bottom-4 duration-300">
       <div className="flex-none pb-4">
         <div className="flex items-center gap-3 mb-4">
            <button onClick={() => setView('home')} className="p-2 bg-white rounded-xl shadow-sm text-slate-600">
@@ -590,7 +706,7 @@ const App: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex-1 space-y-4 pb-4">
+      <div className="space-y-4 pb-4">
         {filteredProducts.map(product => (
           <div key={product.id} className="bg-white rounded-[2.5rem] overflow-hidden shadow-sm border border-slate-100 flex flex-col group">
             <div className="relative h-48 overflow-hidden">
@@ -622,7 +738,7 @@ const App: React.FC = () => {
   );
 
   const renderSell = () => (
-    <div className="flex flex-col h-full animate-in slide-in-from-right duration-300">
+    <div className="flex flex-col animate-in slide-in-from-right duration-300">
       <div className="flex items-center gap-4 mb-4 flex-none">
         <button onClick={() => { if(sellStep > 0) setSellStep(0); else setView('home'); }} className="p-2 bg-white rounded-xl shadow-sm text-slate-600">
           <ArrowLeft size={20} />
@@ -630,7 +746,7 @@ const App: React.FC = () => {
         <h2 className="text-xl font-black text-[#1B4332]">ដាក់លក់ផលិតផល</h2>
       </div>
 
-      <div className="flex-1 bg-white rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col min-h-0 overflow-hidden">
+      <div className="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col min-h-0 overflow-hidden">
         {sellStep === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center p-8 gap-8">
              <div className="w-full aspect-square rounded-[3rem] bg-emerald-50/50 border-4 border-dashed border-emerald-100 flex flex-col items-center justify-center gap-6 text-emerald-600 active:bg-emerald-100 transition-colors" onClick={() => fileInputRef.current?.click()}>
@@ -655,7 +771,7 @@ const App: React.FC = () => {
                  </div>
                )}
              </div>
-             <div className="flex-1 overflow-y-auto no-scrollbar p-6 space-y-6">
+             <div className="p-6 space-y-6">
                 <FormInput label="ឈ្មោះកសិផល (Product Name)" value={formData.nameKh} onChange={(v) => setFormData({...formData, nameKh: v})} />
                 <FormInput label="តម្លៃ (Price)" type="number" suffix="៛" value={formData.price} onChange={(v) => setFormData({...formData, price: v})} />
                 <FormInput label="លេខទូរស័ព្ទ (Phone)" type="tel" value={formData.sellerPhone} onChange={(v) => setFormData({...formData, sellerPhone: v})} placeholder="012 XXX XXX" />
@@ -690,7 +806,7 @@ const App: React.FC = () => {
         {view === 'seedCheck' && renderSeedCheck()}
         {view === 'projectInfo' && renderProjectInfo()}
         {view === 'tips' && (
-           <div className="flex flex-col h-full animate-in slide-in-from-right duration-300">
+           <div className="flex flex-col animate-in slide-in-from-right duration-300">
              <div className="flex items-center gap-4 mb-4 flex-none">
                 <button onClick={() => setView('home')} className="p-2 bg-white rounded-xl shadow-sm text-slate-600">
                   <ArrowLeft size={20} />
